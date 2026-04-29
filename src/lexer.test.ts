@@ -15,13 +15,13 @@ describe("Lexer", () => {
   });
 
   describe("文字列リテラル", () => {
-    // it("ダブルクォートの文字列をトークナイズできる", () => {
-    //   const tokens = tokenize('"hello"');
-    //   assert.deepEqual(tokens, [
-    //     { type: "STRING", value: "hello" },
-    //     { type: "EOF", value: "" },
-    //   ] satisfies Token[]);
-    // });
+    it("ダブルクォートの文字列をトークナイズできる", () => {
+      const tokens = tokenize('"hello"');
+      assert.deepEqual(tokens, [
+        { type: "STRING", value: "hello" },
+        { type: "EOF", value: "" },
+      ] satisfies Token[]);
+    });
   });
 
   describe("識別子とキーワード", () => {
@@ -32,7 +32,6 @@ describe("Lexer", () => {
     //     { type: "EOF", value: "" },
     //   ] satisfies Token[]);
     // });
-
     // it("let キーワードをトークナイズできる", () => {
     //   const tokens = tokenize("let");
     //   assert.deepEqual(tokens, [
@@ -40,7 +39,6 @@ describe("Lexer", () => {
     //     { type: "EOF", value: "" },
     //   ] satisfies Token[]);
     // });
-
     // it("if キーワードをトークナイズできる", () => {
     //   const tokens = tokenize("if");
     //   assert.deepEqual(tokens, [
@@ -48,7 +46,6 @@ describe("Lexer", () => {
     //     { type: "EOF", value: "" },
     //   ] satisfies Token[]);
     // });
-
     // it("return キーワードをトークナイズできる", () => {
     //   const tokens = tokenize("return");
     //   assert.deepEqual(tokens, [
@@ -66,7 +63,6 @@ describe("Lexer", () => {
     //     { type: "EOF", value: "" },
     //   ] satisfies Token[]);
     // });
-
     // it("- をトークナイズできる", () => {
     //   const tokens = tokenize("-");
     //   assert.deepEqual(tokens, [
@@ -74,7 +70,6 @@ describe("Lexer", () => {
     //     { type: "EOF", value: "" },
     //   ] satisfies Token[]);
     // });
-
     // it("= をトークナイズできる", () => {
     //   const tokens = tokenize("=");
     //   assert.deepEqual(tokens, [
@@ -82,7 +77,6 @@ describe("Lexer", () => {
     //     { type: "EOF", value: "" },
     //   ] satisfies Token[]);
     // });
-
     // it("== をトークナイズできる", () => {
     //   const tokens = tokenize("==");
     //   assert.deepEqual(tokens, [
@@ -105,7 +99,6 @@ describe("Lexer", () => {
     //     { type: "EOF", value: "" },
     //   ] satisfies Token[]);
     // });
-
     // it("空白・改行を無視する", () => {
     //   const tokens = tokenize("  42  \n  ");
     //   assert.deepEqual(tokens, [

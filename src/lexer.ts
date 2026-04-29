@@ -16,17 +16,58 @@ export type Token = {
   value: string;
 };
 
+type Lexer = {
+  peek: () => string;
+  advance: () => string;
+  isAtEnd: () => boolean;
+  emit: (t: Token) => void;
+};
+
+function isDigit(c: string) {
+  return c >= "0" && c <= "9";
+}
+
+function tokenizeNumber(l: Lexer, first: string) {
+  let num = first;
+  while (!l.isAtEnd() && isDigit(l.peek())) {
+    num += l.advance();
+  }
+  l.emit({ type: "NUMBER", value: num });
+}
+
+function tokenizeString(l: Lexer) {
+  let str = "";
+  while (l.peek() != '"' && !l.isAtEnd()) {
+    // NOTE:
+    // str += は毎ループ新しい文字列を生成するため O(n²)
+    // 効率化するなら start/current の位置を記録して最後に substring で切り出す
+    str += l.advance();
+  }
+
+  if (l.isAtEnd()) {
+    throw Error("文字列が終結してない");
+  }
+
+  l.advance(); // 右側の引用符を消費
+
+  l.emit({ type: "STRING", value: str });
+}
+
 export function tokenize(source: string): Token[] {
   let current = 0;
   const tokens: Token[] = [];
 
-  // クロージャで状態を持つ
-  const isAtEnd = () => current >= source.length;
-  const peek = () => source[current];
-  const advance = () => source[current++];
+  const lexer: Lexer = {
+    peek: () => source[current],
+    advance: () => source[current++],
+    isAtEnd: () => current >= source.length,
+    emit: (t: Token) => tokens.push(t),
+  };
 
-  while (!isAtEnd()) {
-    const c = advance();
+  while (!lexer.isAtEnd()) {
+    const c = lexer.advance();
+    if (isDigit(c)) tokenizeNumber(lexer, c);
+    if (c == '"') tokenizeString(lexer);
   }
 
   tokens.push({ type: "EOF", value: "" });
