@@ -1,15 +1,26 @@
-export type TokenType =
-  | "NUMBER"
-  | "STRING"
-  | "IDENT"
-  | "LET"
-  | "IF"
-  | "RETURN"
-  | "PLUS"
-  | "MINUS"
-  | "ASSIGN"
-  | "EQ"
-  | "EOF";
+export const TokenTypeObject = {
+  // 記号1個のトークン
+  PLUS: "PLUS",
+  MINUS: "MINUS",
+
+  // 記号1個または2個によるトークン
+  EQ: "EQ",
+
+  // リテラル
+  NUMBER: "NUMBER",
+  STRING: "STRING",
+  IDENT: "IDENT",
+
+  // キーワード
+  LET: "LET",
+  IF: "IF",
+  RETURN: "RETURN",
+
+  // 終端記号
+  EOF: "EOF",
+} as const;
+
+export type TokenType = keyof typeof TokenTypeObject;
 
 export type Token = {
   type: TokenType;
@@ -22,6 +33,12 @@ type Lexer = {
   isAtEnd: () => boolean;
   emit: (t: Token) => void;
 };
+
+const keywords = new Map([
+  ["let", TokenTypeObject.LET],
+  ["if", TokenTypeObject.IF],
+  ["return", TokenTypeObject.RETURN],
+]);
 
 function isDigit(c: string) {
   return c >= "0" && c <= "9";
@@ -40,7 +57,7 @@ function tokenizeNumber(l: Lexer, first: string) {
   while (!l.isAtEnd() && isDigit(l.peek())) {
     num += l.advance();
   }
-  l.emit({ type: "NUMBER", value: num });
+  l.emit({ type: TokenTypeObject.NUMBER, value: num });
 }
 
 function tokenizeString(l: Lexer) {
@@ -58,13 +75,18 @@ function tokenizeString(l: Lexer) {
 
   l.advance(); // 右側の引用符を消費
 
-  l.emit({ type: "STRING", value: str });
+  l.emit({ type: TokenTypeObject.STRING, value: str });
 }
 
 function tokenizeIdentifier(l: Lexer, first: string) {
   let ident = first;
   while (!l.isAtEnd() && isAlphaNumeric(l.peek())) ident += l.advance();
-  l.emit({ type: "IDENT", value: ident });
+
+  let type: TokenType | undefined = keywords.get(ident);
+
+  if (type == null) type = TokenTypeObject.IDENT;
+
+  l.emit({ type, value: ident });
 }
 
 export function tokenize(source: string): Token[] {
@@ -85,6 +107,6 @@ export function tokenize(source: string): Token[] {
     if (isAlpha(c)) tokenizeIdentifier(lexer, c);
   }
 
-  tokens.push({ type: "EOF", value: "" });
+  tokens.push({ type: TokenTypeObject.EOF, value: "" });
   return tokens;
 }

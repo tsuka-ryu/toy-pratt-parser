@@ -32,13 +32,13 @@ describe("Lexer", () => {
         { type: "EOF", value: "" },
       ] satisfies Token[]);
     });
-    // it("let キーワードをトークナイズできる", () => {
-    //   const tokens = tokenize("let");
-    //   assert.deepEqual(tokens, [
-    //     { type: "LET", value: "let" },
-    //     { type: "EOF", value: "" },
-    //   ] satisfies Token[]);
-    // });
+    it("let キーワードをトークナイズできる", () => {
+      const tokens = tokenize("let");
+      assert.deepEqual(tokens, [
+        { type: "LET", value: "let" },
+        { type: "EOF", value: "" },
+      ] satisfies Token[]);
+    });
     // it("if キーワードをトークナイズできる", () => {
     //   const tokens = tokenize("if");
     //   assert.deepEqual(tokens, [
