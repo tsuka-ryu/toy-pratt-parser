@@ -25,13 +25,13 @@ describe("Lexer", () => {
   });
 
   describe("識別子とキーワード", () => {
-    // it("識別子をトークナイズできる", () => {
-    //   const tokens = tokenize("foo");
-    //   assert.deepEqual(tokens, [
-    //     { type: "IDENT", value: "foo" },
-    //     { type: "EOF", value: "" },
-    //   ] satisfies Token[]);
-    // });
+    it("識別子をトークナイズできる", () => {
+      const tokens = tokenize("foo");
+      assert.deepEqual(tokens, [
+        { type: "IDENT", value: "foo" },
+        { type: "EOF", value: "" },
+      ] satisfies Token[]);
+    });
     // it("let キーワードをトークナイズできる", () => {
     //   const tokens = tokenize("let");
     //   assert.deepEqual(tokens, [
