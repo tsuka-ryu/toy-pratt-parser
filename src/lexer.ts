@@ -16,6 +16,19 @@ export type Token = {
   value: string;
 };
 
-export function tokenize(_input: string): Token[] {
-  throw new Error("未実装");
+export function tokenize(source: string): Token[] {
+  let current = 0;
+  const tokens: Token[] = [];
+
+  // クロージャで状態を持つ
+  const isAtEnd = () => current >= source.length;
+  const peek = () => source[current];
+  const advance = () => source[current++];
+
+  while (!isAtEnd()) {
+    const c = advance();
+  }
+
+  tokens.push({ type: "EOF", value: "" });
+  return tokens;
 }
