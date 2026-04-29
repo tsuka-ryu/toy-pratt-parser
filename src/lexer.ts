@@ -5,6 +5,7 @@ export const TokenTypeObject = {
 
   // 記号1個または2個によるトークン
   EQ: "EQ",
+  EQ_EQ: "EQ_EQ",
 
   // リテラル
   NUMBER: "NUMBER",
@@ -24,7 +25,7 @@ export type TokenType = keyof typeof TokenTypeObject;
 
 export type Token = {
   type: TokenType;
-  value: string;
+  value: string | null;
 };
 
 type Lexer = {
@@ -102,9 +103,40 @@ export function tokenize(source: string): Token[] {
 
   while (!lexer.isAtEnd()) {
     const c = lexer.advance();
-    if (isDigit(c)) tokenizeNumber(lexer, c);
-    if (c == '"') tokenizeString(lexer);
-    if (isAlpha(c)) tokenizeIdentifier(lexer, c);
+
+    switch (c) {
+      case "+":
+        lexer.emit({ type: TokenTypeObject.PLUS, value: "+" });
+        break;
+
+      case "-":
+        lexer.emit({ type: TokenTypeObject.MINUS, value: "-" });
+        break;
+
+      case "=":
+        if (lexer.peek() == "=") {
+          lexer.advance();
+          lexer.emit({ type: TokenTypeObject.EQ_EQ, value: "==" });
+          break;
+        }
+        lexer.emit({ type: TokenTypeObject.EQ, value: "=" });
+        break;
+
+      case " ":
+      case "\r":
+      case "\t":
+      case "\n":
+        break;
+
+      default: {
+        if (isDigit(c)) tokenizeNumber(lexer, c);
+        else if (c == '"') tokenizeString(lexer);
+        else if (isAlpha(c)) tokenizeIdentifier(lexer, c);
+        else {
+          throw Error("知らない子ですね");
+        }
+      }
+    }
   }
 
   tokens.push({ type: TokenTypeObject.EOF, value: "" });
