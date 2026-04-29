@@ -53,6 +53,13 @@ describe("Lexer", () => {
         { type: "EOF", value: "" },
       ] satisfies Token[]);
     });
+    it("キーワードを接頭辞に持つ識別子は IDENT になる", () => {
+      const tokens = tokenize("iffy");
+      assert.deepEqual(tokens, [
+        { type: "IDENT", value: "iffy" },
+        { type: "EOF", value: "" },
+      ] satisfies Token[]);
+    });
   });
 
   describe("演算子", () => {
