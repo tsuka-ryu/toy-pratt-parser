@@ -4,7 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test",
-    "test:watch": "node --test --watch"
+    "test": "node --experimental-strip-types --test 'src/**/*.test.ts'",
+    "test:watch": "node --experimental-strip-types --test --watch 'src/**/*.test.ts'"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.0"
   }
 }
