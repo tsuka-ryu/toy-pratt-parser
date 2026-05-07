@@ -73,20 +73,34 @@ function expr_bp(lexer: Lexer, min_bp: number): S {
       const [l_bp] = postfix;
       if (l_bp < min_bp) break;
       lexer.next();
-      lhs = { tag: "Cons", head: op.value, rest: [lhs] };
+      if (op.value === "[") {
+        const rhs = expr_bp(lexer, 0);
+        const closing = lexer.next();
+        if (closing.kind !== "Op" || closing.value !== "]")
+          throw new Error(`expected ']' but got ${JSON.stringify(closing)}`);
+        lhs = { tag: "Cons", head: op.value, rest: [lhs, rhs] };
+      } else {
+        lhs = { tag: "Cons", head: op.value, rest: [lhs] };
+      }
       continue;
     }
 
     const infix = infix_binding_power(op.value);
     if (infix !== null) {
       const [l_bp, r_bp] = infix;
-      console.log({ l_bp, r_bp, min_bp });
       if (l_bp < min_bp) break;
       lexer.next();
-      const rhs = expr_bp(lexer, r_bp);
-      lhs = { tag: "Cons", head: op.value, rest: [lhs, rhs] };
-      console.log({ rhs: JSON.stringify(rhs) });
-      console.log({ lhs: JSON.stringify(lhs) });
+      if (op.value === "?") {
+        const mhs = expr_bp(lexer, 0);
+        const colon = lexer.next();
+        if (colon.kind !== "Op" || colon.value !== ":")
+          throw new Error(`expected ':' but got ${JSON.stringify(colon)}`);
+        const rhs = expr_bp(lexer, r_bp);
+        lhs = { tag: "Cons", head: op.value, rest: [lhs, mhs, rhs] };
+      } else {
+        const rhs = expr_bp(lexer, r_bp);
+        lhs = { tag: "Cons", head: op.value, rest: [lhs, rhs] };
+      }
       continue;
     }
 
@@ -100,7 +114,7 @@ function prefix_binding_power(op: string): [null, number] {
   switch (op) {
     case "+":
     case "-":
-      return [null, 5];
+      return [null, 9];
     default:
       throw new Error(`bad op: ${op}`);
   }
@@ -109,7 +123,8 @@ function prefix_binding_power(op: string): [null, number] {
 function postfix_binding_power(op: string): [number, null] | null {
   switch (op) {
     case "!":
-      return [7, null];
+    case "[":
+      return [11, null];
     default:
       return null;
   }
@@ -117,14 +132,18 @@ function postfix_binding_power(op: string): [number, null] | null {
 
 function infix_binding_power(op: string): [number, number] | null {
   switch (op) {
+    case "=":
+      return [2, 1];
+    case "?":
+      return [4, 3];
     case "+":
     case "-":
-      return [1, 2];
+      return [5, 6];
     case "*":
     case "/":
-      return [3, 4];
+      return [7, 8];
     case ".":
-      return [10, 9];
+      return [14, 13];
     default:
       return null;
   }
