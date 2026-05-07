@@ -17,3 +17,11 @@ test("a * b + c", () => {
 // test("a + b * c * d + e", () => {
 //   assert.equal(expr("a + b * c * d + e"), "(+ (+ a (* (* b c) d)) e)");
 // });
+
+test("f . g . h", () => {
+  assert.equal(expr("f . g . h"), "(. f (. g h))");
+});
+
+test("1 + 2 + f . g . h * 3 * 4", () => {
+  assert.equal(expr("1 + 2 + f . g . h * 3 * 4"), "(+ (+ 1 2) (* (* (. f (. g h)) 3) 4))");
+});

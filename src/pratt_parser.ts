@@ -79,6 +79,8 @@ function infix_binding_power(op: string): [number, number] {
     case "*":
     case "/":
       return [3, 4];
+    case ".":
+      return [6, 5];
     default:
       throw new Error(`bad op: ${op}`);
   }
