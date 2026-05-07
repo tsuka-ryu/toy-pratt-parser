@@ -33,3 +33,11 @@ test("--1 * 2", () => {
 test("--f . g", () => {
   assert.equal(expr("--f . g"), "(- (- (. f g)))");
 });
+
+test("-9!", () => {
+  assert.equal(expr("-9!"), "(- (! 9))");
+});
+
+test("f . g !", () => {
+  assert.equal(expr("f . g !"), "(! (. f g))");
+});

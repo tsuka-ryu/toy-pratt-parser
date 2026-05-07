@@ -62,6 +62,16 @@ function expr_bp(lexer: Lexer, min_bp: number): S {
     const op = lexer.peek();
     if (op.kind === "Eof") break;
     if (op.kind !== "Op") throw new Error(`bad token: ${JSON.stringify(op)}`);
+
+    const postfix = postfix_binding_power(op.value);
+    if (postfix !== null) {
+      const [l_bp] = postfix;
+      if (l_bp < min_bp) break;
+      lexer.next();
+      lhs = { tag: "Cons", head: op.value, rest: [lhs] };
+      continue;
+    }
+
     const [l_bp, r_bp] = infix_binding_power(op.value);
     console.log({ l_bp, r_bp, min_bp });
     if (l_bp < min_bp) break;
@@ -85,6 +95,15 @@ function prefix_binding_power(op: string): [null, number] {
   }
 }
 
+function postfix_binding_power(op: string): [number, null] | null {
+  switch (op) {
+    case "!":
+      return [7, null];
+    default:
+      return null;
+  }
+}
+
 function infix_binding_power(op: string): [number, number] {
   switch (op) {
     case "+":
@@ -94,7 +113,7 @@ function infix_binding_power(op: string): [number, number] {
     case "/":
       return [3, 4];
     case ".":
-      return [8, 7];
+      return [10, 9];
     default:
       throw new Error(`bad op: ${op}`);
   }
