@@ -41,3 +41,7 @@ test("-9!", () => {
 test("f . g !", () => {
   assert.equal(expr("f . g !"), "(! (. f g))");
 });
+
+test("(((0)))", () => {
+  assert.equal(expr("(((0)))"), "0");
+});

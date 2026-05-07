@@ -50,6 +50,11 @@ function expr_bp(lexer: Lexer, min_bp: number): S {
   let lhs: S;
   if (t.kind === "Atom") {
     lhs = { tag: "Atom", value: t.value };
+  } else if (t.kind === "Op" && t.value === "(") {
+    lhs = expr_bp(lexer, 0);
+    const closing = lexer.next();
+    if (closing.kind !== "Op" || closing.value !== ")")
+      throw new Error(`expected ')' but got ${JSON.stringify(closing)}`);
   } else if (t.kind === "Op") {
     const [, r_bp] = prefix_binding_power(t.value);
     const rhs = expr_bp(lexer, r_bp);
@@ -72,7 +77,9 @@ function expr_bp(lexer: Lexer, min_bp: number): S {
       continue;
     }
 
-    const [l_bp, r_bp] = infix_binding_power(op.value);
+    const infix = infix_binding_power(op.value);
+    if (infix === null) break;
+    const [l_bp, r_bp] = infix;
     console.log({ l_bp, r_bp, min_bp });
     if (l_bp < min_bp) break;
     lexer.next();
@@ -104,7 +111,7 @@ function postfix_binding_power(op: string): [number, null] | null {
   }
 }
 
-function infix_binding_power(op: string): [number, number] {
+function infix_binding_power(op: string): [number, number] | null {
   switch (op) {
     case "+":
     case "-":
@@ -115,6 +122,6 @@ function infix_binding_power(op: string): [number, number] {
     case ".":
       return [10, 9];
     default:
-      throw new Error(`bad op: ${op}`);
+      return null;
   }
 }
