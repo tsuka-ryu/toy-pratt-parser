@@ -25,3 +25,11 @@ test("f . g . h", () => {
 test("1 + 2 + f . g . h * 3 * 4", () => {
   assert.equal(expr("1 + 2 + f . g . h * 3 * 4"), "(+ (+ 1 2) (* (* (. f (. g h)) 3) 4))");
 });
+
+test("--1 * 2", () => {
+  assert.equal(expr("--1 * 2"), "(* (- (- 1)) 2)");
+});
+
+test("--f . g", () => {
+  assert.equal(expr("--f . g"), "(- (- (. f g)))");
+});
