@@ -42,17 +42,11 @@ function display(s: S): string {
 
 export function expr(input: string): string {
   const lexer = new Lexer(input);
-  return display(expr_bp(lexer));
+  return display(expr_bp(lexer, 0));
 }
 
-function expr_bp(lexer: Lexer): S {
+function expr_bp(lexer: Lexer, min_bp: number): S {
   const t = lexer.next();
-  /**
-   * lhs = left-hand sideの略で、今まで解析済みの左側の式のこと
-   * 1 + 2 * 3
-     ^
-     lhs = Atom("1")  ← まずここを取り出す
-   */
   let lhs: S;
   if (t.kind === "Atom") {
     lhs = { tag: "Atom", value: t.value };
@@ -65,15 +59,18 @@ function expr_bp(lexer: Lexer): S {
     if (op.kind === "Eof") break;
     if (op.kind !== "Op") throw new Error(`bad token: ${JSON.stringify(op)}`);
     const [l_bp, r_bp] = infix_binding_power(op.value);
-    throw new Error("todo");
+    console.log({ l_bp, r_bp, min_bp });
+    if (l_bp < min_bp) break;
+    lexer.next();
+    const rhs = expr_bp(lexer, r_bp);
+    lhs = { tag: "Cons", head: op.value, rest: [lhs, rhs] };
+    console.log({ rhs: JSON.stringify(rhs) });
+    console.log({ lhs: JSON.stringify(lhs) });
   }
 
   return lhs;
 }
 
-/**
- * 結合力（binding power）を計算する
- */
 function infix_binding_power(op: string): [number, number] {
   switch (op) {
     case "+":
