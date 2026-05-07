@@ -78,15 +78,19 @@ function expr_bp(lexer: Lexer, min_bp: number): S {
     }
 
     const infix = infix_binding_power(op.value);
-    if (infix === null) break;
-    const [l_bp, r_bp] = infix;
-    console.log({ l_bp, r_bp, min_bp });
-    if (l_bp < min_bp) break;
-    lexer.next();
-    const rhs = expr_bp(lexer, r_bp);
-    lhs = { tag: "Cons", head: op.value, rest: [lhs, rhs] };
-    console.log({ rhs: JSON.stringify(rhs) });
-    console.log({ lhs: JSON.stringify(lhs) });
+    if (infix !== null) {
+      const [l_bp, r_bp] = infix;
+      console.log({ l_bp, r_bp, min_bp });
+      if (l_bp < min_bp) break;
+      lexer.next();
+      const rhs = expr_bp(lexer, r_bp);
+      lhs = { tag: "Cons", head: op.value, rest: [lhs, rhs] };
+      console.log({ rhs: JSON.stringify(rhs) });
+      console.log({ lhs: JSON.stringify(lhs) });
+      continue;
+    }
+
+    break;
   }
 
   return lhs;
