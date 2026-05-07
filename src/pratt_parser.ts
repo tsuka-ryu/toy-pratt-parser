@@ -50,6 +50,10 @@ function expr_bp(lexer: Lexer, min_bp: number): S {
   let lhs: S;
   if (t.kind === "Atom") {
     lhs = { tag: "Atom", value: t.value };
+  } else if (t.kind === "Op") {
+    const [, r_bp] = prefix_binding_power(t.value);
+    const rhs = expr_bp(lexer, r_bp);
+    lhs = { tag: "Cons", head: t.value, rest: [rhs] };
   } else {
     throw new Error(`bad token: ${JSON.stringify(t)}`);
   }
@@ -71,6 +75,16 @@ function expr_bp(lexer: Lexer, min_bp: number): S {
   return lhs;
 }
 
+function prefix_binding_power(op: string): [null, number] {
+  switch (op) {
+    case "+":
+    case "-":
+      return [null, 5];
+    default:
+      throw new Error(`bad op: ${op}`);
+  }
+}
+
 function infix_binding_power(op: string): [number, number] {
   switch (op) {
     case "+":
@@ -80,7 +94,7 @@ function infix_binding_power(op: string): [number, number] {
     case "/":
       return [3, 4];
     case ".":
-      return [6, 5];
+      return [8, 7];
     default:
       throw new Error(`bad op: ${op}`);
   }
