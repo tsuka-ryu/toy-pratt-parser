@@ -2,6 +2,7 @@ export const TokenTypeObject = {
   // 記号1個のトークン
   PLUS: "PLUS",
   MINUS: "MINUS",
+  STAR: "STAR",
 
   // 記号1個または2個によるトークン
   EQ: "EQ",
@@ -111,6 +112,10 @@ export function tokenize(source: string): Token[] {
 
       case "-":
         lexer.emit({ type: TokenTypeObject.MINUS, value: "-" });
+        break;
+
+      case "*":
+        lexer.emit({ type: TokenTypeObject.STAR, value: "*" });
         break;
 
       case "=":

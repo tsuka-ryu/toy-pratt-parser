@@ -97,6 +97,29 @@ describe("Parser", () => {
       } satisfies Program);
     });
 
+    it("乗算が加算より優先される", () => {
+      const ast = parse("1 + 2 * 3");
+      assert.deepEqual(ast, {
+        type: "Program",
+        body: [
+          {
+            type: "ExpressionStatement",
+            expression: {
+              type: "BinaryExpression",
+              operator: "+",
+              left: { type: "Literal", value: 1, raw: "1" },
+              right: {
+                type: "BinaryExpression",
+                operator: "*",
+                left: { type: "Literal", value: 2, raw: "2" },
+                right: { type: "Literal", value: 3, raw: "3" },
+              },
+            },
+          },
+        ],
+      } satisfies Program);
+    });
+
     it("等値比較をパースできる", () => {
       const ast = parse("x == 1");
       assert.deepEqual(ast, {
